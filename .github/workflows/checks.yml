@@ -1,0 +1,44 @@
+name: Workflow Lens checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  graph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test test/core.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare the real Excalidraw importer for a local browser test
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts playwright@1.56.1 esbuild@0.25.12 @excalidraw/excalidraw@0.18.0 react@18.3.1 react-dom@18.3.1
+          mkdir .check
+          echo '<!doctype html><script type="module" src="./bundle.js"></script>' > .check/index.html
+          echo 'import {loadFromBlob} from "@excalidraw/excalidraw"; window.loadScene = loadFromBlob' > .check/entry.js
+          ./node_modules/.bin/esbuild .check/entry.js --bundle --format=esm --outfile=.check/bundle.js --loader:.woff2=dataurl --define:process.env.NODE_ENV='"production"'
+      - name: Exercise the app in Chrome
+        run: |
+          python3 -m http.server 8181 --bind 127.0.0.1 >/tmp/test.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          CHROME_PATH="$(command -v google-chrome)" node test/browser.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-examples
+          path: shots/
+          retention-days: 7

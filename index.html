@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Workflow Lens · See the graph inside a PNG</title>
+<meta name="description" content="Open ComfyUI PNGs, workflow JSON and n8n exports locally. Replay dependencies and take an editable diagram into Excalidraw.">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#b69aff" stroke-width="3.5"><circle cx="12" cy="12" r="9"/><path d="M18 19l10 10" stroke-linecap="round"/></g><circle cx="12" cy="12" r="3.3" fill="#eaffab"/></svg>Workflow Lens</div>
+  <div class="links"><span class="local"><i></i> Runs locally</span><a href="https://github.com/myriamlmiii/workflow-lens" rel="noreferrer">GitHub ↗</a></div>
+</header>
+<main>
+<section class="hero">
+  <div><h1>See the workflow <em>inside.</em></h1>
+  <p>Reveal the steps in a ComfyUI image or an n8n export.<br class="desktop"> Explore the wiring and take it into Excalidraw.</p></div>
+  <button id="drop" class="drop">
+    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+    <span><strong>Open or drop a file</strong><small>PNG up to 32 MB · JSON up to 5 MB</small></span>
+  </button>
+  <input id="file" type="file" accept=".png,.json,image/png,application/json" hidden>
+</section>
+<p id="message" role="alert" hidden></p>
+<section class="surface" aria-label="Workflow viewer">
+  <div class="samples">
+    <span class="eyebrow">Examples</span>
+    <button id="sample" aria-pressed="true">AI image</button>
+    <button id="orders" aria-pressed="false">Order routing</button>
+    <button id="loop" aria-pressed="false">Batch loop</button>
+    <button id="example">↓ Sample PNG</button>
+  </div>
+  <div class="plot" id="plot">
+    <div class="caption"><span id="origin"></span><span id="count"></span></div>
+    <svg id="map" aria-label="Dependency graph. Select a step to inspect its connections." role="group"></svg>
+    <div class="zoom">
+      <button id="less" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="fit" title="Fit diagram">Fit</button>
+      <button id="more" title="Zoom in" aria-label="Zoom in">+</button>
+    </div>
+    <button id="preview" title="Download the illustrated sample PNG" aria-label="Download the illustrated sample PNG"><canvas id="cover"></canvas><span>PNG</span></button>
+  </div>
+  <div class="controls">
+    <button id="play" class="primary">▶ Replay</button>
+    <label for="stage" id="progress"></label>
+    <input id="stage" type="range" min="1" max="5" value="5" aria-label="Visible stages">
+    <div class="exports">
+      <button id="svg">↓ SVG</button>
+      <button id="scene">↓ Excalidraw</button>
+    </div>
+  </div>
+</section>
+<div class="details" aria-live="polite"><strong id="title"></strong><span id="info"></span></div>
+<p id="warning" hidden></p>
+<details><summary>How does it work? What leaves my device?</summary>
+  <p>The viewer reads the workflow or prompt field saved in the PNG, or the connections in a JSON file. It cannot infer a workflow from pixels. The sample image is a procedural illustration carrying an example graph.</p>
+  <p>Replay shows dependency stages. It does not run code, predict branch choices or reproduce execution times. Loops appear once. Nested subgraphs stay collapsed. Disabled or bypassed steps are marked.</p>
+  <p>Files stay in this tab. Generic step labels replace custom names. Prompts, parameters, credentials, input images and raw metadata are omitted from downloads. The diagram still reveals the structure of your process. Review it before sharing.</p>
+  <p>Drag to pan. Use the zoom controls or arrow keys on a focused step to explore. SVG is a static snapshot. Open the editable .excalidraw file in Excalidraw. Both downloads include every stage.</p>
+</details>
+</main>
+<footer>Built by <a href="https://github.com/myriamlmiii">Meriem Lmoubariki</a> · Independent open-source project</footer>
+</body>
+</html>
